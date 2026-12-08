@@ -5,10 +5,16 @@ const SIZE = 16; // 16x16 cells
 const CELL = 20; // size of one cell in pixels
 
 // pos = { x, y } of the character, onMove = function to call with the new position
-export default function Grid({ pos, onMove }) {
+export default function Grid({ pos, onMove, marks = [], onMark }) {
     // listen for arrow keys on the whole page
     useEffect(() => {
         function handleKey(e) {
+
+            if(e.key === "m" || e.key === "M"){
+                if(onMark) onMark();// only if the parent passed onMark
+                return; //M does not move the character  so stop here 
+            }
+        
             let { x, y } = pos;
             if (e.key === "ArrowUp") y -= 1;
             else if (e.key === "ArrowDown") y += 1;
@@ -27,17 +33,20 @@ export default function Grid({ pos, onMove }) {
 
         window.addEventListener("keydown", handleKey);
         return () => window.removeEventListener("keydown", handleKey); // clean up the old listener
-    }, [pos, onMove]);
+    }, [pos, onMove, onMark]);
 
     // build all 256 cells, row by row
     const cells = [];
     for (let row = 0; row < SIZE; row++) {
         for (let col = 0; col < SIZE; col++) {
             const isPlayer = col === pos.x && row === pos.y;
+            const isMarked = marks.some((m) => m.x === col && m.y === row);
             cells.push(
                 <div
                     key={`${col}-${row}`}
-                    style={{ background: isPlayer ? "#ffde00" : "#1d1d2b", border: "1px solid #2e2e44" }}
+                    style={{ 
+                        background: isPlayer ? "#ffde00" : isMarked ? "#e0457b" : "#1d1d2b", 
+                        border: "1px solid #2e2e44" }}
                 />
             );
         }

@@ -194,7 +194,7 @@ export default function GranSynth() {
             </div>
             <span style={labelStyle}>↓ lower · darker</span>
 
-            <p style={labelStyle}>use arrows to move  · press M to mark a spot · save before hitting run </p>
+            <p style={labelStyle}>use arrows to move ←↑↓→  · press M to mark a spot · save before hitting run </p>
             <div>
                 <button onClick={handleClick} disabled={!loaded}>play</button>
                 <button onClick={handleStop} disabled={!loaded}>stop</button>

@@ -1,0 +1,42 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main] # run on every push to main
+  workflow_dispatch: # also adds a "Run workflow" button in the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: one-button-wonder-synth # run commands inside the project folder
+    steps:
+      - uses: actions/checkout@v4 # download the repo
+      - uses: actions/setup-node@v4 # install Node.js
+        with:
+          node-version: 22
+      - run: npm ci # install packages from package-lock.json
+      - run: npm run build # build the site into out/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: one-button-wonder-synth/out # hand the built site to Pages
+
+  deploy:
+    needs: build # wait for the build to finish
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4 # publish it
